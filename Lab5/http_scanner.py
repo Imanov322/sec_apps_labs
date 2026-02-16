@@ -11,12 +11,22 @@ ENDPOINTS = [
 ]
 
 PAYLOADS = [
-    "test",
+    "emil",
+    "",
+    "12345",
+    1,
+    0,
+    "test@example.com",
+    "admin",
     "<script>alert(1)</script>",
-    "' OR 1=1--",
-    "1' ORDER BY 1--",
-    "<img src=x onerror=alert(1)>",
+    "' OR '1'='1",
 ]
+
+def log(method, path, payload, status, length):
+    print(
+        f"Endpoint: {path} | Method: {method} | "
+        f"Payload: {payload} | Status: {status} | Response Length: {length}"
+    )
 
 
 def main():
@@ -32,13 +42,15 @@ def main():
         for payload in test_payloads:
             try:
                 if method == "GET":
-                    resp = session.get(url, params={param: payload} if param else None, timeout=10)
+                    params = {param: payload} if param else None
+                    resp = session.get(url, params=params, timeout=10)
                 else:
-                    resp = session.post(url, json={param: payload} if param else None, timeout=10)
+                    body = {param: payload} if param else None
+                    resp = session.post(url, json=body, timeout=10)
 
-                print(f"{method} {ep['path']} payload={payload} status={resp.status_code} len={len(resp.text)}")
+                log(method, ep["path"], payload, resp.status_code, len(resp.text))
             except requests.RequestException as e:
-                print(f"{method} {ep['path']} payload={payload} ERROR: {e}")
+                log(method, ep["path"], payload, f"ERROR: {e}", 0)
 
 
 if __name__ == "__main__":
